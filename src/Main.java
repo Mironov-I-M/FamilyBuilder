@@ -9,7 +9,7 @@ public class Main {
                 .build();
         Person son = mom.newChildBuilder()
                 .setName("Антошка")
-                .setAge(15)
+                .setAge(0)
                 .build();
         System.out.println("Имя мамы: " + mom.getName());
         System.out.println("Имя сына: " + son.getName());

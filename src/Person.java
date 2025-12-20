@@ -1,28 +1,21 @@
+import java.util.Optional;
+import java.util.OptionalInt;
+
 public class Person {
 
     protected final String name;
     protected final String surname;
-    private final boolean hasAge;
-    private Integer age;
+    private OptionalInt age;
     private String address;
 
-    public Person(String name, String surname) {
-
-        this.name = name;
-        this.surname = surname;
-        this.hasAge = false;
-    }
-
-    public Person(String name, String surname, int age) {
-
+    public Person(String name, String surname, OptionalInt age) {
         this.name = name;
         this.surname = surname;
         this.age = age;
-        this.hasAge = true;
     }
 
     public boolean hasAge() {
-        return hasAge;
+        return age.isPresent();
     }
 
     public boolean hasAddress() {
@@ -37,12 +30,12 @@ public class Person {
         return surname;
     }
 
-    public Integer getAge() {
+    public OptionalInt getAge() {
         return age;
     }
 
-    public String getAddress() {
-        return address;
+    public Optional<String> getAddress() {
+        return Optional.ofNullable(address);
     }
 
     public void setAddress(String address) {
@@ -50,30 +43,23 @@ public class Person {
     }
 
     public void happyBirthday() {
-        if (hasAge) {
-            age++;
+        if (age.isPresent()) {
+            age = OptionalInt.of(age.getAsInt() + 1);
         }
     }
 
     public PersonBuilder newChildBuilder() {
-
         PersonBuilder childBuilder = new PersonBuilder();
-
         childBuilder.setSurname(this.surname);
-
         childBuilder.setAddress(this.address);
-
-        if (this.hasAge) {
-            childBuilder.setAge(0);
-        }
         return childBuilder;
     }
 
-    static class PersonBuilder {
+    public static class PersonBuilder {
 
         private String name;
         private String surname;
-        private Integer age;
+        private OptionalInt age = OptionalInt.empty();
         private String address;
 
         public PersonBuilder setName(String name) {
@@ -90,9 +76,8 @@ public class Person {
             if (age < 0) {
                 throw new IllegalArgumentException("Возраст не может быть отрицательным");
             }
-            this.age = age;
+            this.age = OptionalInt.of(age);
             return this;
-
         }
 
         public PersonBuilder setAddress(String address) {
@@ -104,17 +89,7 @@ public class Person {
             if (name == null || surname == null) {
                 throw new IllegalStateException("Не указано имя или фамилия");
             }
-
-            Person person;
-            if (age != null) {
-                person = new Person(name, surname, age);
-                person.address = address;
-
-            } else {
-                person = new Person(name, surname);
-                person.setAddress(address);
-            }
-            return person;
+            return new Person(name, surname, age);
         }
     }
 }
